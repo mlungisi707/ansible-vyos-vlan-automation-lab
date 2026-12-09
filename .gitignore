@@ -1,5 +1,0 @@
-*.log
-.ansible/
-*.key
-id_*
-ansible_lab*
