@@ -1,0 +1,23 @@
+---
+- name: Verify that every interface is up/up
+  hosts: vyos_switches
+  gather_facts: false
+
+  tasks:
+    - name: Read interfaces from the switch
+      vyos.vyos.vyos_command:
+        commands:
+          - show interfaces
+      register: interface_output
+    
+    - name: Collect interfaces that are not  up/up
+      ansible.builtin.set_fact:
+        not_up: "{{ interface_output.stdout_lines[0] | select('search', ' (?!u/u)[uAD]/[uAD]( |$)') | map('trim') | list }}"
+
+    - name: Stop if any interface is not up/up
+      ansible.builtin.assert:
+        that: not_up | length == 0
+        success_msg: "ALL interfaces are up/up on {{ inventory_hostname }}"
+        fail_msg: "Not up/up on {{ inventory_hostname }}: {{ not_up | join(' | ') }}"
+        
+
