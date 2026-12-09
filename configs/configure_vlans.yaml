@@ -1,0 +1,33 @@
+---
+- name: Deploy VLANs on the VyOS Switches
+  hosts: vyos_switches
+  gather_facts: false
+
+  tasks:
+    - name: Ensure the VLANs exist on the link between the switches
+      vyos.vyos.vyos_vlan:
+        aggregate:
+          - vlan_id: 10
+            name: PRD_DATA
+            interfaces: ["{{ vlan_interface }}"]
+          - vlan_id: 20
+            name: PRD_VOICE
+            interfaces: ["{{ vlan_interface }}"]
+          - vlan_id: 50
+            name: SEC_CAMERAS
+            interfaces: ["{{ vlan_interface }}"]
+        state: present
+
+    - name: Give each VLAN its address 
+      vyos.vyos.vyos_config:
+        lines:
+          - "set interfaces ethernet {{ vlan_interface }} vif 10 address '10.10.10.{{ device_id }}/24'"
+          - "set interfaces ethernet {{ vlan_interface }} vif 20 address '10.10.20.{{ device_id }}/24'"
+          - "set interfaces ethernet {{ vlan_interface }} vif 50 address '10.10.50.{{ device_id }}/24'"
+       
+    - name: Save the configuration so it survives a reboot
+      vyos.vyos.vyos_config:
+        save: true
+      changed_when: false
+
+      

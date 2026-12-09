@@ -1,0 +1,15 @@
+all:
+  children:
+    vyos_switches:
+      hosts:
+        Core-Switch-01:
+          ansible_host: 192.168.233.129
+          device_id: 1
+        Core-Switch-02:
+          ansible_host: 192.168.233.128
+          device_id: 2
+      vars:
+        ansible_user: vyos
+        ansible_network_os: vyos.vyos.vyos
+        ansible_connection: ansible.netcommon.network_cli
+        vlan_interface: eth1

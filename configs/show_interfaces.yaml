@@ -1,0 +1,15 @@
+---
+- name: Show interfaces table
+  hosts: vyos_switches
+  gather_facts: false
+
+  tasks:
+    - name: Read interfaces from the switch
+      vyos.vyos.vyos_command:
+        commands:
+          - show interfaces
+      register: result
+
+    - name: Print the interface table
+      ansible.builtin.debug:
+        var: result.stdout_lines[0]
